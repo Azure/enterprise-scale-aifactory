@@ -99,18 +99,11 @@ cd my-aifactory
 bash aifactory.sh init --provider gha
 ```
 
-Initialization installs the manual-only scoped provider workflow locally. Review
-and publish it in **your consumer** before preparing a provider operation:
-
-```bash
-git diff -- .github/workflows/factory-lifecycle.yml
-git status --short
-git add .github/workflows/factory-lifecycle.yml azurefactory
-git commit -m "Install pinned registered GitHub lifecycle entry point"
-git push origin release/v1.26
-```
-
-The empty catalog may already be tracked; skip a no-change commit on reruns.
+Initialization installs the manual-only scoped provider workflow locally. Do
+**not** commit it: the Factory API's repository initializer installs the workflow,
+the gitlink and `.gitmodules` on `main` itself. Continue with
+[Before init-factory: work on `main`](#before-init-factory-work-on-main).
+The empty catalog `azurefactory/register.json` is already tracked.
 The helper/SDK bundle is reproducible from the gitlink; run `aifactory.sh init` in each new
 local clone instead of treating generated local caches as a second implementation.
 
@@ -208,9 +201,9 @@ bash aifactory.sh init --provider gha
 The initialized source should report the recorded commit, not a later release
 tip. Initialization installs the empty `azurefactory/register.json`, the helper
 bundle and the manual-only `.github/workflows/factory-lifecycle.yml`.
-As in [route A](#a-github-mirror), review, commit and push that workflow and the
-register in **your consumer** before using the scoped provider. A compatible
-Factory API is still required to configure the catalog; this step does not deploy.
+Do **not** commit that workflow; continue with
+[Before init-factory: work on `main`](#before-init-factory-work-on-main).
+A compatible Factory API is still required to configure the catalog; this step does not deploy.
 
 ### If template generation omitted the submodule registration
 
@@ -232,8 +225,8 @@ git push origin release/v1.26
 Repair refuses populated untracked source paths, conflicting pins and modified
 source. It neither deletes them nor commits/pushes automatically.
 Preserve conflicting local work for review rather than deleting it. After repair,
-also publish the generated workflow and register as described above; the repair
-commit alone only records the submodule.
+continue with [Before init-factory: work on `main`](#before-init-factory-work-on-main);
+the repair commit alone only records the submodule.
 
 ### Configure the new repository, not another mirror
 
@@ -261,7 +254,9 @@ branch protection and runner access. Organization policy and your GitHub plan
 must permit the selected repository visibility and environment features.
 
 `workflow_dispatch` discovery requires the workflow on the **destination default
-branch**. Publish it on the selected `release/v1.26` default branch instead of
+branch**. The Factory API's repository initializer publishes it on `main`, so make
+`main` the default branch as shown in
+[Before init-factory: work on `main`](#before-init-factory-work-on-main) instead of
 merging generated branches; supplying `--ref` alone is not a substitute.
 
 ### Template versus programmatic mirror: pros and cons
@@ -448,6 +443,40 @@ Factory creation previews may include the default initial project001. Confirmati
 saves approved configuration; it is not an Azure deployment. Bindings, federation,
 private runner readiness, runtime preparation and execution require their own
 review and authorization. BLUE does not bypass unsupported API capabilities.
+
+### Before init-factory: work on `main`
+
+The Factory API's repository initializer (PURPLE
+`bootstrap/lib/registered_repository.py` at the pinned commit) owns the consumer's
+`main` branch. Before it commits anything it checks that:
+
+- the checkout is on `main` (otherwise `consumer-main-branch-required`);
+- remote `main` is absent or equals your local `HEAD`
+  (otherwise `existing-remote-main-must-match-local-head`);
+- no different file sits at `.github/workflows/factory-lifecycle.yml`. With
+  `coordination_mode: single-writer` in the factory's bootstrap settings it installs
+  `bootstrap/templates/factory-lifecycle-single-writer-gha.yml` there, so the
+  blob-mode workflow from `aifactory.sh init` stops it with
+  `existing-provider-asset-conflicts`.
+
+It then commits the gitlink, `.gitmodules` and the scoped workflow and pushes `main`
+itself. Routes A and B leave you on `release/v1.26`, and the new repository's `main`
+holds the source's copied snapshot, not your work. In that **newly created** repository,
+after `aifactory.sh init` and with `release/v1.26` still the default branch:
+
+```bash
+git switch -c main
+rm -f .github/workflows/factory-lifecycle.yml
+git status --short
+git push origin --delete main
+git push -u origin main
+gh repo edit YOUR-OWNER/YOUR-REPO --default-branch main
+```
+
+`git status --short` lists only the untracked local helpers from `aifactory.sh init`
+(`azurefactory.sh`, `templates/`, `ui/` and similar); they are reproducible from the
+gitlink and stay uncommitted. Then start init-factory through the Factory API. After it,
+commit and push the catalog files it writes under `azurefactory` on `main`.
 
 ### GitHub settings and precedence
 
