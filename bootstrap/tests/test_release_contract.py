@@ -272,5 +272,34 @@ class ReleaseContractTests(unittest.TestCase):
         self.assertNotIn("The current `main` holds", section)
         self.assertIn("check the `.gitmodules` branch", section)
 
+    def test_factory_api_path_works_on_main_without_the_init_workflow(self):
+        # The Factory API's repository initializer (PURPLE bootstrap/lib/registered_repository.py) needs the
+        # consumer on main, remote main absent or equal to HEAD, and owns the scoped workflow file (proof aif-198).
+        docs = (ROOT / "documentation/bootstrapping.md").read_text(encoding="utf-8")
+        start = docs.index("### Before init-factory: work on `main`\n")
+        section = docs[start:docs.index("\n## ", start)]
+        for required in (
+            "bootstrap/lib/registered_repository.py",
+            "consumer-main-branch-required",
+            "existing-remote-main-must-match-local-head",
+            "existing-provider-asset-conflicts",
+            "factory-lifecycle-single-writer-gha.yml",
+            "coordination_mode",
+            "git switch -c main",
+            "rm -f .github/workflows/factory-lifecycle.yml",
+            "git push origin --delete main",
+            "git push -u origin main",
+            "--default-branch main",
+        ):
+            with self.subTest(required=required):
+                self.assertIn(required, section)
+        route_a = docs[docs.index("## A. GitHub mirror\n"):docs.index("## B. GitHub Use this template\n")]
+        route_b = docs[docs.index("## B. GitHub Use this template\n"):docs.index("## C. ")]
+        for name, route in (("A", route_a), ("B", route_b)):
+            with self.subTest(route=name):
+                self.assertIn("(#before-init-factory-work-on-main)", route)
+                self.assertNotIn("git add .github/workflows/factory-lifecycle.yml", route)
+                self.assertNotIn("Publish it on the selected `release/v1.26` default branch", route)
+
 if __name__ == "__main__":
     unittest.main()
