@@ -96,6 +96,16 @@ class ReleaseContractTests(unittest.TestCase):
         self.assertIn("## Quickstart - v1.26", consumer)
         self.assertIn("compatibility matrix", opening)
         self.assertNotIn("## Quickstart", opening)
+        showcase = (
+            "https://raw.githubusercontent.com/jostrm/azure-enterprise-scale-ml/"
+            "main/documentation/images/usecase-showcase-banner.png"
+        )
+        self.assertLess(opening.index("Code Template Library"), opening.index(showcase))
+        self.assertLess(opening.index(showcase), opening.index("<table>"))
+        self.assertIn(
+            f"https://github.com/jostrm/azure-enterprise-scale-ml/blob/{PIN}/usecase_code/readme.md",
+            opening,
+        )
         images = re.findall(r'!\[[^\]]*\]\(([^)]+)\)|<img\s+[^>]*src="([^"]+)"', opening)
         sources = [markdown or html for markdown, html in images]
         self.assertEqual(sources, [
@@ -104,6 +114,7 @@ class ReleaseContractTests(unittest.TestCase):
             IMAGE_ROOT + "14-eslz-full-1.png",
             IMAGE_ROOT.replace("10-19/images/", "20-29/images/")
             + "esaf-architecture-external-hub.png",
+            showcase,
             IMAGE_ROOT + "10-factory-onion-architecture-v2.gif",
             IMAGE_ROOT + "10-two-architectures-v2-small.png",
             IMAGE_ROOT + "concepts/mlops.gif",

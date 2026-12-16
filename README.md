@@ -27,6 +27,10 @@ Explore the <a href="https://jostrm.github.io/azure-enterprise-scale-ml/resource
 <b>Plug-and-play templates, with a project way of working.</b> This repo keeps your repository and configuration separate from the common functionality.
 </p>
 
+[![Use case showcase: Azure Data Factory pipeline graph, Azure Databricks notebook code, Azure Machine Learning pipeline graph, Fabric Data Agent inventory reply and ESAF Agent Chat reply.](https://raw.githubusercontent.com/jostrm/azure-enterprise-scale-ml/main/documentation/images/usecase-showcase-banner.png)](https://github.com/jostrm/azure-enterprise-scale-ml/blob/main/documentation/images/usecase-showcase-banner.png)
+
+*Explore [use case templates from this repo's pinned common functionality](https://github.com/jostrm/azure-enterprise-scale-ml/blob/a2ce55097eef625a30b2116fb78f0314e286793d/usecase_code/readme.md) for DataOps, MLOps and GenAI. Captured example UIs, not deployment certification; select the banner to enlarge. Artwork does not change this repo's pinned implementation.*
+
 <table>
 <tr>
 <td width="50%" rowspan="2" valign="top">
